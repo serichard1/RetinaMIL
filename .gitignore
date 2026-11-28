@@ -1,0 +1,6 @@
+# Model weights
+weights/
+
+# Python cache
+__pycache__/
+*.py[cod]
