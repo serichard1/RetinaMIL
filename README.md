@@ -5,7 +5,7 @@ retinal images: application to Age-related Macular Degeneration"*, which will be
 
 **Work in progress** Please note that this repository is still under construction ! (and the model's outputs may not be used for diagnosis).
 
-https://github.com/user-attachments/assets/490360ac-13f5-49c7-ab17-ff89c0185e01
+https://github.com/user-attachments/assets/3b9f192a-bbd0-444e-832f-3bd440de5137
 
 - The interface (`application/`) was written by Julien Gauzère, during an internship in early 2026.
 - The model code (`retinamil/`) was written by myself, to implement RetinaMIL as described
