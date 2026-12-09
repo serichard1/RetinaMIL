@@ -28,7 +28,7 @@ of it will be refined in the coming months (and also as the application is teste
 - Soft drusen OCT
 - Reticular drusen OCT
 
-The weights that are already available for download below are those of RetinaMIL (corresponding to the Chapter 6 of the thesis), trained on the ALIENOR dataset, *without* retraining on the international datasets.
+Contribution maps are displayed for each sign, indicating which patches are effectively used by the model to make its decision. Please note that for OCT, the patches are in 3D but the contribution map are shown on the B-scans (in 2D). Each 3D OCT patch has a depth of 3 B-scans. So, when reviewing the B-scan contribution maps, take into consideration that a patch with high contribution on a given B-scan might be activated by its adjacent B-scans.
 
 ## Installation
 
@@ -38,7 +38,7 @@ Requirements:
 
 ### 1. Download the weights
 
-Download all the pretrained weights of RetinaMIL (about 525 MB in total) from here: [HugginFace repo](https://huggingface.co/serichard8794/RetinaMIL/tree/main)
+Download all the pretrained weights of RetinaMIL (about 640 MB in total) from here: [HugginFace repo](https://huggingface.co/serichard8794/RetinaMIL/tree/main)
 , and place them in the [`weights/`](weights/) folder.
 
 ### 2. Install the dependencies
@@ -76,6 +76,26 @@ python -m application.main
 ```
 
 Everything that can be tuned (hyperparameters) is in one file, [`config.py`](config.py), at the root of the repository.
+
+## Running the models without the interface
+
+It is also possible to do run inferences without using the interface:
+```python
+from retinamil import RetinaMIL, SharedRetinaMIL
+
+model = SharedRetinaMIL()
+result = model({"fundus_path": "sample_img/adam_example.jpg"})
+print(result["probabilities"])
+print(result["attention"])
+```
+
+To do several images at once (batch inference) and show metrics on them, use [`retinamil/evaluate.py`](retinamil/evaluate.py). The model chosen in `config.py` (`MODEL`) is then used to do inferences on every
+examination of a CSV file: one row per examination, with the columns `image_id`, `cfp_path` (fundus image) and
+`oct_path` (folder of B-scans), either of which can be empty, and paths relative to the CSV file. An example is provided [`retinamil/csv_example.csv`](retinamil/csv_example.csv)
+
+```bash
+python -m retinamil.evaluate csv_example.csv --out predictions.csv
+```
 
 ## Input data
 
