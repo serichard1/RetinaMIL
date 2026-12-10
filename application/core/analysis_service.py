@@ -102,28 +102,37 @@ def _attention_cells(maps, oct_images):
         sources = oct_slice_sources(oct_images)
     else:
         sources = []
+    def grid_cells(v, w):
+        return {(int(r), int(c)): (float(v[r, c]), float(w[r, c])) for r, c in zip(*np.nonzero(w > 0))}
+
     cells = {}
     for disease, data in maps.items():
-        values = np.asarray(data["values"], dtype=float)
-        weights = np.asarray(data["weights"], dtype=float)
-
-        def grid_cells(v, w):
-            return {(int(r), int(c)): (float(v[r, c]), float(w[r, c])) for r, c in zip(*np.nonzero(w > 0))}
-
-        item = {"fundus": {}, "oct": {}, "offset": float(data.get("offset", 0.0))}
-        if values.ndim == 2:
-            item["fundus"] = grid_cells(values, weights)
+        if isinstance(data["values"], list):
+            grids = list(zip(data["values"], 
+                             data["weights"]))
         else:
-            for s, path in enumerate(sources):
-                index = oct_images.index(path)
-                if index not in item["oct"]:  # coupe répétée (volume de moins de 18 coupes)
-                    item["oct"][index] = grid_cells(values[s // 3], weights[s // 3])
+            grids = [(data["values"], data["weights"])]
+
+        item = {"fundus": {}, 
+                "oct": {}, 
+                "offset": float(data.get("offset", 0.0))}
+        
+        for values, weights in grids:
+            values = np.asarray(values, dtype=float)
+            weights = np.asarray(weights, dtype=float)
+            if values.ndim == 2:
+                item["fundus"] = grid_cells(values, weights)
+            else:
+                for s, path in enumerate(sources):
+                    index = oct_images.index(path)
+                    if index not in item["oct"]:  # coupe répétée (volume de moins de 18 coupes)
+                        item["oct"][index] = grid_cells(values[s // 3], weights[s // 3])
         cells[disease] = item
     return cells
 
 
 def load_retinamil():
-    from retinamil import RetinaMIL
+    from retinamil import RetinaMIL, SharedRetinaMIL
 
     if not Path(config.WEIGHTS_DIR).is_dir():
         raise FileNotFoundError(
@@ -131,8 +140,17 @@ def load_retinamil():
                 path=config.WEIGHTS_DIR
             )
         )
-    logger.info("Chargement de RetinaMIL depuis %s", config.WEIGHTS_DIR)
-    return RetinaMIL()  # réglages de config.py
+    logger.info("Chargement de %s depuis %s", config.MODEL, config.WEIGHTS_DIR)
+    if config.MODEL == "shared_retinamil":
+        return SharedRetinaMIL()
+    elif config.MODEL == "retinamil":
+        return RetinaMIL()
+    else:
+        raise ValueError(
+            tr("Modèle inconnu dans config.py (MODEL): {model}. Valeurs possibles: \"retinamil\" ou \"shared_retinamil\".").format(
+                model=config.MODEL
+            )
+        )
 
 
 class AnalysisResult:

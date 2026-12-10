@@ -89,12 +89,12 @@ print(result["probabilities"])
 print(result["attention"])
 ```
 
-To do several images at once (batch inference) and show metrics on them, use [`retinamil/evaluate.py`](retinamil/evaluate.py). The model chosen in `config.py` (`MODEL`) is then used to do inferences on every
+To do several images at once (batch inference) and show metrics on them, use [`retinamil/scripts/evaluate.py`](retinamil/scripts/evaluate.py). The model chosen in `config.py` (`MODEL`) is then used to do inferences on every
 examination of a CSV file: one row per examination, with the columns `image_id`, `cfp_path` (fundus image) and
-`oct_path` (folder of B-scans), either of which can be empty, and paths relative to the CSV file. An example is provided [`retinamil/csv_example.csv`](retinamil/csv_example.csv)
+`oct_path` (folder of B-scans), either of which can be empty, and paths relative to the CSV file. An example is provided [`retinamil/csv_example.csv`](sample_img/csv_example.csv).
 
 ```bash
-python -m retinamil.evaluate csv_example.csv --out predictions.csv
+python -m retinamil.scripts.evaluate sample_img/csv_example.csv --out predictions.csv
 ```
 
 ## Input data

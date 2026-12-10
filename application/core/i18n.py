@@ -93,6 +93,8 @@ EN = {
         "Attention map: {name}, blue = in favour, yellow = against",
     "Poids RetinaMIL introuvables: {path}. Indiquez le dossier dans config.py (WEIGHTS_DIR).":
         "RetinaMIL weights not found: {path}. Set the folder in config.py (WEIGHTS_DIR).",
+    "Modèle inconnu dans config.py (MODEL): {model}. Valeurs possibles: \"retinamil\" ou \"shared_retinamil\".":
+        "Unknown model in config.py (MODEL): {model}. Possible values: \"retinamil\" or \"shared_retinamil\".",
     "Résultat provisoire, affinage en cours ({done}/{total} copies augmentées): les valeurs peuvent encore changer légèrement":
         "Provisional result, refining ({done}/{total} augmented copies): the values may still change slightly",
     "Analyse en cours: import impossible pour le moment.": "Analysis running: images cannot be imported for now.",

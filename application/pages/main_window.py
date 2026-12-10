@@ -21,6 +21,8 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+import config
+
 from .detached_viewer import DetachedViewerWindow
 from .home_page import HomePage
 from .interface import Interface
@@ -121,6 +123,8 @@ class MainWindow(QMainWindow):
     def _update_title(self):
         """Titre de la fenêtre: nom de l'application et du projet courant."""
         title = "RetinaMIL interface"
+        if config.MODEL == "shared_retinamil":
+            title += " (Shared RetinaMIL)"
         if self._model.project_dir:
             title += f": {self._model.project_dir.name}"
         self.setWindowTitle(title)

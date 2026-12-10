@@ -12,9 +12,10 @@ GRID = (6, 4, 4)
 
 class RetinaMIL3D(nn.Module):
     def __init__(self, n_classes, k_sample=12, patch_size=128, patch_depth=3,
-                 hidden_dim=256, dropout=0.3):
+                 hidden_dim=256, dropout=0.3, k_sigma=0.002):
         super().__init__()
         self.k_sample = k_sample
+        self.k_sigma = k_sigma
         self.patch_size, self.patch_depth = patch_size, patch_depth
         self.scales = (0.5, 1.0)
         n_high = GRID[0] * GRID[1] * GRID[2]  # 96
@@ -31,7 +32,7 @@ class RetinaMIL3D(nn.Module):
 
         self.additive_pooling = AdditivePooling(FEAT_DIM, hidden_dim, dropout, n_classes)
 
-    def forward(self, x, return_attention=False):
+    def forward(self, x, return_attention=False, return_embedding=False):
         """x = (B, 18, 512, 512)"""
 
         p_low, p_high = multiscale_patches_3d(x, self.patch_size, self.patch_depth, self.scales)
@@ -41,9 +42,14 @@ class RetinaMIL3D(nn.Module):
 
         ratio = x2.shape[1] // x1.shape[1]  # 8 high patches per low patch
 
+        if self.training:
+            sigma = self.k_sigma
+        else:
+            sigma = None
+
         # LEVEL 1
         a1 = F.softmax(self.aux_ga_low_mag(x1).permute(0, 2, 1), dim=-1).squeeze(1)
-        select_1 = topk_one_hot(a1, self.k_sample)
+        select_1 = topk_one_hot(a1, self.k_sample, sigma)
         x2_zoomed = zoom(select_1, ratio, x2)
 
         # LEVEL 2
@@ -52,11 +58,16 @@ class RetinaMIL3D(nn.Module):
 
         fused = self.hierarchical_fusion(x1_parents, x2_zoomed)
         fused = fused + self.self_attnfused(fused, fused, fused)[0]
-        logits, _, instance_logits = self.additive_pooling(fused)
+        logits, A, instance_logits = self.additive_pooling(fused)
 
-        if not return_attention:
+        if not return_attention and not return_embedding:
             return logits
         indices = index_grid(x.shape[0], x2.shape[1], x.device)
         patches = zoom(select_1, ratio, block_reorder_3d(indices, 2, *GRID))
-        return logits, {"patches": patches.squeeze(-1).round().long(),
-                        "instance_logits": instance_logits.float()}
+        attention = {"patches": patches.squeeze(-1).round().long(),
+                     "instance_logits": instance_logits.float()}
+        if return_embedding:
+            # as used by Shared RetinaMIL
+            embedding = torch.bmm(A, fused).squeeze(1)
+            return logits, embedding, attention
+        return logits, attention

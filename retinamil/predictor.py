@@ -74,8 +74,27 @@ class _Accumulator:
                 if label in shown_labels(self.model)}
 
 
+def load_images(inputs):
+    images = {}
+    if inputs.get("fundus_path"):
+        images["cfp"] = prep.load_cfp(inputs["fundus_path"])
+    if inputs.get("oct_images"):
+        images["oct"] = prep.load_oct(inputs["oct_images"])
+    return images
+
+
 class RetinaMIL:
-    def __init__(self, weights_dir=None, device=None, tta_rounds=None, seed=None):
+    def __init__(self, 
+                 weights_dir=None, 
+                 device=None, 
+                 tta_rounds=None, 
+                 seed=None):
+        
+        self._set_options(device, tta_rounds, seed)
+        weights_dir = weights_dir or config.WEIGHTS_DIR
+        self.networks = {m["name"]: load_model(m, weights_dir, self.device) for m in MODELS}
+
+    def _set_options(self, device, tta_rounds, seed):
         device = device or config.DEVICE
         if not device:
             if torch.cuda.is_available():
@@ -94,15 +113,8 @@ class RetinaMIL:
         else:
             self.seed = seed
 
-        weights_dir = weights_dir or config.WEIGHTS_DIR
-        self.networks = {m["name"]: load_model(m, weights_dir, self.device) for m in MODELS}
-
     def __call__(self, inputs):
-        images = {}
-        if inputs.get("fundus_path"):
-            images["cfp"] = prep.load_cfp(inputs["fundus_path"])
-        if inputs.get("oct_images"):
-            images["oct"] = prep.load_oct(inputs["oct_images"])
+        images = load_images(inputs)
         on_progress = inputs.get("on_progress") or (lambda result: None)
         total = self.tta_rounds * len(images)
 

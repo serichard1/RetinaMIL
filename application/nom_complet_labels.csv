@@ -12,3 +12,5 @@ STADE_ATRO_CFP,Atrophie géographique (label CFP: "STADE_ATRO"),Geographic atrop
 STADE_NEO_CFP,DMLA néovasculaire (label CFP: "STADE_NEO"),Neovascular AMD (CFP label: "STADE_NEO")
 STADE_ATRO_OCT,Atrophie géographique (label OCT: "STADE_ATRO"),Geographic atrophy (OCT label: "STADE_ATRO")
 STADE_NEO_OCT,DMLA néovasculaire (label OCT: "STADE_NEO"),Neovascular AMD (OCT label: "STADE_NEO")
+STADE_ATRO,Atrophie géographique (label CFP+OCT: "STADE_ATRO"),Geographic atrophy (CFP+OCT label: "STADE_ATRO")
+STADE_NEO,DMLA néovasculaire (label CFP+OCT: "STADE_NEO"),Neovascular AMD (CFP+OCT label: "STADE_NEO")

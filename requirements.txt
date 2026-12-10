@@ -6,3 +6,4 @@ opencv-python
 tifffile
 numpy<2
 pillow
+scikit-learn
