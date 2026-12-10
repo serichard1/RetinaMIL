@@ -56,17 +56,6 @@ pip install -r requirements.txt
 
 (We used and tested using conda, but a `python -m venv .venv` environment should work just as well.)
 
-**Windows**
-
-```bat
-git clone https://github.com/serichard1/RetinaMIL.git
-cd RetinaMIL_interface
-conda create -n retinamil python=3.9 -y
-conda activate retinamil
-pip install torch==2.4.1 torchvision==0.19.1 --index-url https://download.pytorch.org/whl/cu121
-pip install -r requirements.txt
-```
-
 ## Launching the interface
 
 From the root of the repository:
