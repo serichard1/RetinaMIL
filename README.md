@@ -43,8 +43,6 @@ Download all the pretrained weights of RetinaMIL (about 640 MB in total) from he
 
 ### 2. Install the dependencies
 
-**Linux**
-
 ```bash
 git clone https://github.com/serichard1/RetinaMIL.git
 cd RetinaMIL_interface
